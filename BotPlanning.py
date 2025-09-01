@@ -23,6 +23,17 @@ import pyperclip
 import xlwt
 from xlutils.copy import copy as xl_copy
 
+from config import (
+    fichier_excel,
+    tesseract_cmd,
+    dossier_images,
+    chemin_erreurs,
+    mois_traduction,
+    coordonnees_calendrier,
+    coord_lettres,
+    coordonnees_mois,
+)
+
 # ====== MOTEUR DE PAUSE ======
 PAUSE_KEY = 'space'   # barre d'espace
 QUIT_KEY  = 'q'
@@ -72,7 +83,6 @@ def pause_and_skip(message="Problème sur cette ligne – ESPACE pour passer à 
 
 
 # Ouvre le fichier Excel d'origine
-fichier_excel = r"C:\Users\kguichard\Desktop\BotPlgExcel.xls"
 wb = xlrd.open_workbook(fichier_excel, formatting_info=True)
 ws = wb.sheet_by_index(0)
 
@@ -84,126 +94,13 @@ ws_modifiable = wb_modifiable.get_sheet(0)
 style_vert = xlwt.easyxf('pattern: pattern solid, fore_colour light_green;')
 
 
-# 📁 Chemin du fichier Excel
-fichier_excel = r"C:\Users\kguichard\Desktop\BotPlgExcel.xls"
 
-
-# 🧠 Traduction des mois anglais -> français
-mois_traduction = {
-    "january": "janvier", "february": "février", "march": "mars",
-    "april": "avril", "may": "mai", "june": "juin", "july": "juillet",
-    "august": "aout", "september": "septembre", "october": "octobre",
-    "november": "novembre", "december": "décembre"
-}
 
 # 🎵 Initialisation de Pygame pour la lecture sonore
 pygame.mixer.init()
 
 # 📌 Configuration du chemin vers Tesseract OCR
-pytesseract.pytesseract.tesseract_cmd = r"C:\Users\kguichard\AppData\Local\Programs\Tesseract-OCR\tesseract.exe"
-
-# 📅 Base de coordonnées (tu pourras compléter pour d'autres mois)
-coordonnees_calendrier = {
-    (2025, 9): {  # Septembre 2025
-            1: (248, 397),
-    2: (296, 398),
-    3: (343, 398),
-    4: (391, 398),
-    5: (439, 398),
-    6: (484, 397),
-    7: (534, 397),
-    8: (626, 399),
-    9: (674, 398),
-    10: (723, 399),
-    11: (770, 398),
-    12: (815, 398),
-    13: (862, 398),
-    14: (909, 398),
-    15: (1004, 399),
-    16: (1051, 400),
-    17: (1098, 400),
-    18: (1146, 400),
-    19: (1192, 400),
-    20: (1239, 399),
-    21: (1284, 398),
-    22: (1378, 399),
-    23: (1426, 399),
-    24: (1474, 400),
-    25: (1521, 397),
-    26: (1569, 398),
-    27: (1613, 396),
-    28: (1661, 397),
-    29: (1757, 401),
-    30: (1802, 399),
-},
-    (2025, 10): {  # Octobre 2025
-        1: (263, 391), 2: (309, 389), 3: (347, 389), 4: (397, 388), 5: (441, 388),
-        6: (535, 390), 7: (580, 390), 8: (629, 391), 9: (673, 390), 10: (723, 389),
-        11: (766, 389), 12: (812, 388), 13: (904, 387), 14: (950, 388), 15: (996, 388),
-        16: (1042, 388), 17: (1090, 388), 18: (1134, 389), 19: (1180, 391), 20: (1271, 391),
-        21: (1316, 388), 22: (1363, 390), 23: (1408, 389), 24: (1458, 388), 25: (1503, 389),
-        26: (1547, 389), 27: (1640, 390), 28: (1686, 388), 29: (1732, 387), 30: (1778, 388),
-        31: (1826, 387),
-    },
-    (2025, 8): {  # Aout 2025
-        1: (239, 358),   2: (286, 357),   3: (330, 358),   4: (424, 358),   5: (470, 360),
-        6: (516, 359),   7: (562, 359),   8: (606, 359),   9: (655, 357),  10: (699, 357),
-        11: (792, 358),  12: (838, 359),  13: (884, 360),  14: (929, 360),  15: (979, 359),
-        16: (1022, 359), 17: (1068, 357), 18: (1161, 360), 19: (1208, 360), 20: (1252, 360),
-        21: (1300, 362), 22: (1345, 360), 23: (1394, 358), 24: (1437, 359), 25: (1529, 360),
-        26: (1575, 360), 27: (1621, 360), 28: (1666, 360), 29: (1712, 361), 30: (1763, 360),
-        31: (1804, 359),
-},
-    # ➕ Ajoute ici d'autres mois si besoin
-}
-
-    # ➕ Ajoute ici d'autres mois si besoin
-
-# 📍 Coordonnées des lettres alphabétiques pour le tri des noms d   'agents
-coord_lettres = {
-    'A': (589, 652),
-    'B': (611, 649),
-    'C': (630, 650),
-    'D': (649, 650),
-    'E': (669, 651),
-    'F': (689, 651),
-    'G': (707, 652),
-    'H': (727, 652),
-    'I': (747, 651),
-    'J': (768, 651),
-    'K': (788, 650),
-    'L': (808, 650),
-    'M': (829, 650),
-    'N': (848, 650),
-    'O': (870, 650),
-    'P': (889, 649),
-    'Q': (910, 650),
-    'R': (930, 650),
-    'S': (950, 651),
-    'T': (970, 651),
-    'U': (990, 650),
-    'V': (1010, 650),  
-    'W': (1029, 650),
-    'X': (1049, 650),
-    'Y': (1069, 651),
-    'Z': (1089, 651),
-}
-
-# 📅 Coordonnées des 12 mois affichés dans l'interface (indexés de janvier à décembre)
-coordonnees_mois = {
-    "janvier": (1649, 205),
-    "février": (1756, 180),
-    "mars": (1861, 206),
-    "avril": (1647, 253),
-    "mai": (1753, 252),
-    "juin": (1862, 252),
-    "juillet": (1645, 300),
-    "aout": (1755, 300),
-    "septembre": (1863, 300),
-    "octobre": (1645, 350),
-    "novembre": (1750, 347),
-    "décembre": (1859, 346),
-}
+pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
 
 # 🗺️ Dictionnaire de correspondance abrégés → nom complet
 correspondance_stations = {
@@ -401,7 +298,7 @@ def gerer_erreur_planif(nom_agent, nom_station, image_vacation, jour):
     # Ligne finale
     ligne = f"{jour_formate}, {nom_agent_formate}, {nom_station_nettoye}, {nom_image}\n"
 
-    with open("C:/Users/kguichard/Documents/mon_planning_bot/erreurs_planif.txt", "a", encoding="utf-8") as f:
+    with open(chemin_erreurs, "a", encoding="utf-8") as f:
         f.write(ligne)
 
     print("🚨 Erreur enregistrée :", ligne.strip())
@@ -507,7 +404,7 @@ for ligne in lignes_valides:
             stations_non_reconnues.add(station_abregee)
             continue
 
-        image_path = f"C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/{horaires.replace(':','').replace('-', '')}.png"
+        image_path = os.path.join(dossier_images, f"{horaires.replace(':','').replace('-', '')}.png")
         if not os.path.exists(image_path):
             images_vacations_manquantes.add(image_path)
 
@@ -569,7 +466,7 @@ for ligne in range(ws.nrows):
                 raise ValueError(f"Station inconnue : {station_abregee}")
 
             nom_station = correspondance_stations[station_abregee]
-            image_vacation = f"C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/{horaires.replace(':','').replace('-', '')}.png"
+            image_vacation = os.path.join(dossier_images, f"{horaires.replace(':','').replace('-', '')}.png")
 
             date_tuple = xlrd.xldate_as_tuple(donnee_B, wb.datemode)
             annee, mois, jour = date_tuple[0:3]
@@ -590,7 +487,7 @@ for ligne in range(ws.nrows):
                     verifier_sortie_forcee()
                     print("⌛ Clic sur le logo Plateforme...")
                     zone_raz = (255, 0, 198, 183)
-                    img_raz = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/raz.png")
+                    img_raz = Image.open(os.path.join(dossier_images, "raz.png"))
 
                     pos = attendre_image_adaptatif_zone(img_raz, region=zone_raz)
                     if pos:
@@ -613,7 +510,7 @@ for ligne in range(ws.nrows):
                     verifier_sortie_forcee()
                     print("⌛ Attente chargement de Plateforme...")
                     zone_attente = (345, 197, 1283, 760)
-                    img_attente = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/attente1.png")
+                    img_attente = Image.open(os.path.join(dossier_images, "attente1.png"))
 
                     pos = attendre_image_adaptatif_zone(img_attente, timeout=20, region=zone_attente)
                     if not pos:
@@ -634,7 +531,7 @@ for ligne in range(ws.nrows):
                     verifier_sortie_forcee()
                     print("🔎 Clic sur le logo Stations")
                     zone_stations = (0, 3, 176, 139)
-                    img_stations = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/stations.png")
+                    img_stations = Image.open(os.path.join(dossier_images, "stations.png"))
 
                     pos = attendre_image_adaptatif_zone(img_stations, region=zone_stations)
                     if pos:
@@ -654,7 +551,7 @@ for ligne in range(ws.nrows):
                     verifier_sortie_forcee()
                     print("⌛ Attente image 'Sites à planifier' En haut au milieu...")
                     zone_attente = (829, 95, 245, 87)
-                    img_attente = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/attente2.png")
+                    img_attente = Image.open(os.path.join(dossier_images, "attente2.png"))
 
                     pos = attendre_image_adaptatif_zone(img_attente, timeout=20, region=zone_attente)
                     if not pos:
@@ -707,7 +604,7 @@ for ligne in range(ws.nrows):
 
                     # Vérifie présence image 'recherche_stations2.png'
                     zone_detection_img = (0, 0, 550, 500)
-                    img_stations = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/recherche_stations2.png")
+                    img_stations = Image.open(os.path.join(dossier_images, "recherche_stations2.png"))
                     pos = attendre_image_adaptatif_zone(img_stations, region=zone_detection_img)
 
                     if not pos:
@@ -769,7 +666,7 @@ for ligne in range(ws.nrows):
                     verifier_sortie_forcee()
                     print("⌛ Attente chargement ouverture de station")
                     zone_attente = (826, 305, 615, 75)
-                    img_attente = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/MoisOuvert.png")
+                    img_attente = Image.open(os.path.join(dossier_images, "MoisOuvert.png"))
 
                     pos = attendre_image_adaptatif_zone(img_attente, timeout=60, region=zone_attente)
                     if not pos:
@@ -905,7 +802,7 @@ for ligne in range(ws.nrows):
                 verifier_sortie_forcee()
                 print("⌛ Attente apparition des lettres ...")
                 zone_attente = (547, 593, 633, 132)
-                img_attente = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/attente3.png")
+                img_attente = Image.open(os.path.join(dossier_images, "attente3.png"))
 
                 pos = attendre_image_adaptatif_zone(img_attente, timeout=20, region=zone_attente)
                 if not pos:
@@ -954,7 +851,7 @@ for ligne in range(ws.nrows):
                 
                 # Zone à surveiller pour détecter si le texte change
                 zone_detection_img  = (0, 103, 324, 159)
-                img_zone_agent = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/chargement_agents.png")
+                img_zone_agent = Image.open(os.path.join(dossier_images, "chargement_agents.png"))
 
                 zone_saisie_texte = (12, 162, 296, 200)
                 # Recherche de l'image pour s'assurer qu'on est bien dans l'étape
@@ -1025,7 +922,7 @@ for ligne in range(ws.nrows):
                 verifier_sortie_forcee()
                 print("🔎 Attendre les bloquant d'affectation")
 
-                img_aff2 = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/ignorer.png")
+                img_aff2 = Image.open(os.path.join(dossier_images, "ignorer.png"))
                 zone_aff2 = (782, 446, 224, 96)
                 pos_aff2 = attendre_image_adaptatif_zone(img_aff2, region=zone_aff2, timeout=3)
 
@@ -1045,7 +942,7 @@ for ligne in range(ws.nrows):
                 verifier_sortie_forcee()
                 print("🔎 Attendre les bloquant d'affectation")
 
-                img_aff1 = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/affectation1.png")
+                img_aff1 = Image.open(os.path.join(dossier_images, "affectation1.png"))
                 zone_aff1 = (949, 515, 198, 75)
                 pos_aff1 = attendre_image_adaptatif_zone(img_aff1, region=zone_aff1, timeout=3)
 
@@ -1064,7 +961,7 @@ for ligne in range(ws.nrows):
                 verifier_sortie_forcee()
                 print("🔎 Attendre les bloquant d'affectation")
 
-                img_aff2 = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/affectation2.png")
+                img_aff2 = Image.open(os.path.join(dossier_images, "affectation2.png"))
                 zone_aff2 = (773, 390, 361, 187)
                 pos_aff2 = attendre_image_adaptatif_zone(img_aff2, region=zone_aff2, timeout=3)
 
@@ -1085,7 +982,7 @@ for ligne in range(ws.nrows):
                 verifier_sortie_forcee()
                 print("🔎 Étape 11.3 : Vérification d'ErreurPlanif...")
                 
-                img_err = Image.open("C:/Users/kguichard/Documents/mon_planning_bot/images/boutoncomete/ErreurPlanif.png")
+                img_err = Image.open(os.path.join(dossier_images, "ErreurPlanif.png"))
                 zone_err = (696, 357, 513, 275)
                 pos_err = attendre_image_adaptatif_zone(img_err, region=zone_err, timeout=2)
 
@@ -1111,7 +1008,6 @@ for ligne in range(ws.nrows):
                 # Sauvegarde du fichier avec les lignes coloriées en vert
                 wb_modifiable.save(fichier_excel)
 
-                chemin_erreurs = "C:/Users/kguichard/Documents/mon_planning_bot/erreurs_planif.txt"
                 if os.path.exists(chemin_erreurs):
                     os.startfile(chemin_erreurs)
                 else:
@@ -1172,7 +1068,6 @@ for ligne in range(ws.nrows):
 # 💾 Sauvegarde du fichier avec les lignes coloriées en vert
 wb_modifiable.save(fichier_excel)
 
-chemin_erreurs = "C:/Users/kguichard/Documents/mon_planning_bot/erreurs_planif.txt"
 if os.path.exists(chemin_erreurs):
     os.startfile(chemin_erreurs)
 else:
